@@ -1,0 +1,23 @@
+# Local engagement artifacts
+*.log
+*.pcap
+*.pcapng
+*.nmap
+*.gnmap
+*.xml
+*.json.bak
+*.har
+*.sqlite
+*.db
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+.env
+.DS_Store
+Thumbs.db
+
+# Keep repo structure
+!templates/
+!checklists/
+!payloads/
