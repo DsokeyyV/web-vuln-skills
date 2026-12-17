@@ -60,7 +60,7 @@ You will see labels like **Zero → Practitioner → Advanced → Research**.
 
 ### If you are an AI agent
 
-Read **`SKILL.md`** and **`AGENTS.md`** first. They define the scope gate, workflow, safety tiers, and output contract. Do not skip the scope gate because the user seems to be in a hurry.
+Read **`SKILL.md`** and **`AGENTS.md`** first, then follow **[03-agent-workflow.md](03-agent-workflow.md)**. Complete [templates/agent-engagement-brief.md](../templates/agent-engagement-brief.md) before any active request, use [checklists/agent-run.md](../checklists/agent-run.md) as the phase-exit gate, and default to stopping after Phase 2 for map review. Do not skip the scope gate because the user seems to be in a hurry.
 
 ---
 
@@ -133,6 +133,7 @@ Keep per-engagement artifacts outside this repo:
 ```text
 ~/engagements/$ENGAGEMENT/
 ├── notes/
+│   ├── agent-brief.md           # from templates/agent-engagement-brief.md
 │   ├── research-notes.md        # from templates/research-notes.md
 │   ├── hypotheses.md
 │   └── timeline.md
@@ -256,4 +257,4 @@ This repository exists for education and authorized work. Depending on where you
 
 ---
 
-**Next:** [01-recon-and-attack-surface.md](01-recon-and-attack-surface.md) · [02-injection-primer.md](02-injection-primer.md)
+**Next:** [01-recon-and-attack-surface.md](01-recon-and-attack-surface.md) · [02-injection-primer.md](02-injection-primer.md) · [03-agent-workflow.md](03-agent-workflow.md)

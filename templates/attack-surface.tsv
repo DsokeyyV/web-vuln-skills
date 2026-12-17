@@ -1,0 +1,5 @@
+asset	endpoint	method	content_type	auth	params	object_id	sink_guess	likely_classes	impact	exposure	sink_likelihood	attacker_control	novelty	score	status	evidence
+app.$TARGET	/api/v1/users/{id}	GET	application/json	user	cookie:session	path:id	ORM / raw query	IDOR, SQLi	5	4	5	5	0	100	hypothesis	recon/endpoints-notes.md#users
+app.$TARGET	/search	GET	text/html	anon	q	-	HTML reflection / SQL query	XSS, SQLi, SSTI	4	5	4	5	0	80	hypothesis	recon/params-notes.md#search
+app.$TARGET	/api/fetch	POST	application/json	user	url	-	Server-side HTTP client	SSRF	5	4	5	5	1	101	hypothesis	recon/js-notes.md#fetch
+app.$TARGET	/upload	POST	multipart/form-data	user	file, filename, type	-	File storage / parser	Upload, XXE, LFI, SSRF	5	4	4	4	1	81	hypothesis	recon/endpoints-notes.md#upload

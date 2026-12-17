@@ -1,6 +1,8 @@
 # 01 — Recon & Attack-Surface Mapping
 
 > **Goal:** know every in-scope thing the application exposes, how it authenticates, what inputs it accepts, and which inputs are likely to reach dangerous sinks — **before** sending exploit payloads.
+>
+> **Agent operators:** start with [templates/agent-engagement-brief.md](../templates/agent-engagement-brief.md), follow the phase gates in [03-agent-workflow.md](03-agent-workflow.md), track endpoints in [templates/attack-surface.tsv](../templates/attack-surface.tsv), and use [scripts/web-recon.sh](../scripts/web-recon.sh) for the optional safe first pass. Ask before active testing if authorization or scope is unclear.
 
 Recon is not "run subfinder and ffuf". It is building a model of the application: assets → endpoints → inputs → auth boundaries → data objects → workflows. The better this model, the fewer payloads you need.
 
@@ -515,6 +517,8 @@ Use the chain worksheet ([templates/chain-worksheet.md](../templates/chain-works
 
 ### 10.1 Endpoint inventory (TSV/CSV)
 
+Copy [templates/attack-surface.tsv](../templates/attack-surface.tsv) into your engagement workspace as `recon/endpoints.tsv` and keep it current. The template adds scoring, status, and evidence columns for the Phase 3 queue. Minimal columns:
+
 ```text
 asset	endpoint	method	content-type	auth	params	object-id	sink-guess	priority
 app.example.com	/api/v1/users/{id}	GET	json	user	cookie,path	id	SQL/IDOR	5
@@ -555,6 +559,15 @@ Start with highest `Impact × Exposure × Sink`. It is fine to ignore a hundred 
 ---
 
 ## 11. Automation with rate control
+
+Safe first pass from the repository root before deeper manual mapping:
+
+```bash
+# Omit --yes to confirm authorization interactively.
+./scripts/web-recon.sh --yes -o "recon/$HOST-firstpass" "https://$HOST"
+```
+
+The script performs a baseline fetch, well-known file checks, OPTIONS/TLS summary, fingerprint hints, JS URL extraction, optional rate-limited directory discovery, and writes a summary pointing at the raw artifacts. It does not brute-force subdomains, scan ports, exploit, run payload fuzzing, or perform state-changing requests.
 
 Example end-to-end shell pipeline (adapt scope/wordlists):
 
@@ -616,6 +629,7 @@ Rate-control rules:
 ## 14. Recon checklist
 
 - [ ] Scope, exclusions, rules, accounts, tenants written down
+- [ ] Engagement brief completed (`templates/agent-engagement-brief.md`) and Phase 2 review gate confirmed
 - [ ] Passively collected subdomains, archived URLs, public code references
 - [ ] Live hosts probed; tech stack, auth provider, CDN, cookies fingerprinted
 - [ ] Vhosts discovered and added to `/etc/hosts`
@@ -627,6 +641,7 @@ Rate-control rules:
 - [ ] Auth endpoints mapped; accounts created; roles/tenants/objects identified
 - [ ] Workflows and state transitions mapped
 - [ ] Attack-surface table scored and top hypotheses chosen
+- [ ] `recon/endpoints.tsv` updated from `templates/attack-surface.tsv`; top hypotheses routed before exploit probes
 - [ ] Evidence workspace initialized
 - [ ] Rate limits and stop conditions understood before active testing
 

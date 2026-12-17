@@ -1,16 +1,16 @@
 ---
 name: web-vuln-skills
-description: Authorized web exploitation field manual covering SQLi, NoSQL/LDAP/XPath injection, XSS, CSRF, CORS, SSRF, XXE, LFI/RFI, command injection, SSTI, uploads, deserialization, access control/IDOR, auth/JWT/OAuth/SAML, API/GraphQL, request smuggling, cache poisoning, host-header/open-redirect/CRLF, prototype pollution/client-side, race conditions and information disclosure, with real-world chains, bypass libraries, and payload cards. Use for authorized web app pentests, bug bounty targets, web CTFs, secure code review, exploit-chain planning, and writing reproducible findings.
+description: Authorized web exploitation field manual covering SQLi, NoSQL/LDAP/XPath injection, XSS, CSRF, CORS, SSRF, XXE, LFI/RFI, command injection, SSTI, uploads, deserialization, access control/IDOR, auth/JWT/OAuth/SAML, API/GraphQL, request smuggling, cache poisoning, host-header/open-redirect/CRLF, prototype pollution/client-side, race conditions and information disclosure, with a phase-gated agent runbook, recon methodology, real-world chains, bypass libraries, and payload cards. Use for authorized web app pentests, bug bounty targets, web CTFs, secure code review, exploit-chain planning, and writing reproducible findings.
 license: MIT
 compatibility: opencode
 metadata:
   audience: security-testers-and-ai-agents
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Web Vulnerability Skills — Agent Entry Point
 
-You are assisting an **authorized** web security assessment. This skill turns the repository into a structured operator: map first, prove the bug, explain the root cause, escalate only as far as needed, and produce evidence a defender can act on.
+You are assisting an **authorized** web security assessment. This skill turns the repository into a structured operator: map first, prove the bug, explain the root cause, escalate only as far as needed, and produce evidence a defender can act on. The full phase-gated runbook, artifact contracts, and copy-ready prompts are in `docs/03-agent-workflow.md`; use `checklists/agent-run.md` at every phase exit.
 
 ## 1. Scope gate (before any active request)
 
@@ -26,12 +26,13 @@ If the target is not clearly authorized, stop and ask. Do not treat a URL as per
 ## 2. Read order
 
 1. `docs/00-reading-guide.md` — conventions, placeholders, labs, evidence.
-2. `docs/01-recon-and-attack-surface.md` — recon, JS/API discovery, mapping.
-3. `docs/02-injection-primer.md` — parser/context mental model, encoding, blind detection.
-4. The vulnerability pages relevant to the mapped inputs (routing table below).
-5. `bypass/` when a filter/WAF/sanitizer blocks the first proof.
-6. `chains/` once a primitive is confirmed — impact comes from composition.
-7. `checklists/` to close coverage gaps; `templates/` for deliverables.
+2. `AGENTS.md` + `docs/03-agent-workflow.md` — mandatory rules, phase gates, artifacts, prompts.
+3. `docs/01-recon-and-attack-surface.md` — recon, JS/API discovery, mapping.
+4. `docs/02-injection-primer.md` — parser/context mental model, encoding, blind detection.
+5. The vulnerability pages relevant to the mapped inputs (routing table below).
+6. `bypass/` when a filter/WAF/sanitizer blocks the first proof.
+7. `chains/` once a primitive is confirmed — impact comes from composition.
+8. `checklists/` to close coverage gaps; `templates/` for deliverables.
 
 ## 3. Operator loop
 
@@ -43,11 +44,15 @@ SCOPE → RECON → MAP INPUTS/SINKS/AUTH → RANK HYPOTHESES → PROVE MINIMALL
 
 For every candidate, record: **source** (where input enters), **transform** (encoding, normalization, validation), **sink** (where it is interpreted), **context** (SQL/HTML/JS/shell/template/path), **auth boundary**, and **proof**.
 
+**Engagement gate:** fill `templates/agent-engagement-brief.md` before any active request. Unless it explicitly approves end-to-end active testing for named impact tiers, stop after the recon/mapping phase with the attack-surface model (`templates/attack-surface.tsv`) and top hypotheses for review; send no exploit payloads before that review. Track phase exits with `checklists/agent-run.md`.
+
 ## 4. Routing table — task → documents
 
 | Signal / task | Start here |
 |---|---|
+| Start an engagement / run the agent workflow | `templates/agent-engagement-brief.md`, `docs/03-agent-workflow.md`, `checklists/agent-run.md` |
 | Broad web assessment / planning | `docs/01-recon-and-attack-surface.md`, `checklists/web-app.md` |
+| Authorized first-pass HTTP recon | `scripts/web-recon.sh`, `docs/01-recon-and-attack-surface.md` §11 |
 | Any injection, need mental model or encodings | `docs/02-injection-primer.md`, `bypass/01-encoding-and-parsers.md` |
 | `id=`, `sort=`, `q=`, login form, SQL errors, DB-backed features | `vulns/01-sql-injection.md` |
 | JSON auth, `$ne`/`$gt`, `$where`, LDAP filter, XPath query | `vulns/02-nosql-ldap-xpath.md` |

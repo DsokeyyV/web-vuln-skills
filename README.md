@@ -20,6 +20,7 @@ Most payload lists answer **"what do I paste?"** This repository answers:
 - **How do I bypass the defense?** Filters, WAFs, CSP, sanitizers, validation, and parser differentials.
 - **How do I chain it?** The real-world impact usually comes from combinations, not one bug.
 - **How do I fix it?** Root-cause remediation mapped to each exploitation primitive.
+- **How does an agent run it?** A phase-gated workflow from scope brief and recon map to minimal proof, evidence, report, and cleanup.
 
 The content is written in layers so the same page is useful to a beginner learning the concept and to an experienced tester hunting a high-impact edge case.
 
@@ -34,6 +35,7 @@ The content is written in layers so the same page is useful to a beginner learni
 | [docs/00-reading-guide.md](docs/00-reading-guide.md) | Levels, conventions, lab setup, evidence workflow, how to study |
 | [docs/01-recon-and-attack-surface.md](docs/01-recon-and-attack-surface.md) | Passive/active recon, JS mining, content and parameter discovery, API mapping, attack-surface model |
 | [docs/02-injection-primer.md](docs/02-injection-primer.md) | Parsers, contexts, break-outs, encoding, blind/OOB testing, filter-bypass thinking |
+| [docs/03-agent-workflow.md](docs/03-agent-workflow.md) | Phase-gated agent runbook: scope brief, recon layers, proof contract, prompts, evidence, cleanup |
 
 ### Vulnerability classes — zero to advanced
 
@@ -98,9 +100,12 @@ Fast copy/paste companions — the full explanations live in the vulnerability p
 | [checklists/api.md](checklists/api.md) | API / GraphQL / mobile backend checklist |
 | [checklists/auth.md](checklists/auth.md) | Authentication and session checklist |
 | [checklists/cloud.md](checklists/cloud.md) | Cloud and internal-service attack surface |
+| [checklists/agent-run.md](checklists/agent-run.md) | Phase-exit quality gate for agent-led engagements: scope, recon, proof, report, cleanup |
 | [templates/finding.md](templates/finding.md) | Finding/report template |
 | [templates/chain-worksheet.md](templates/chain-worksheet.md) | Chain planning worksheet |
 | [templates/research-notes.md](templates/research-notes.md) | Per-target research notes |
+| [templates/agent-engagement-brief.md](templates/agent-engagement-brief.md) | Authorization, scope, impact tiers, and phase approvals before active testing |
+| [templates/attack-surface.tsv](templates/attack-surface.tsv) | Endpoint/input inventory with scoring columns (TSV) |
 | [labs.md](labs.md) | Labs, CTFs, intentionally vulnerable apps |
 | [references.md](references.md) | Canonical research, docs, and tools |
 
@@ -110,6 +115,7 @@ Fast copy/paste companions — the full explanations live in the vulnerability p
 |---|---|
 | [SKILL.md](SKILL.md) | Ready-to-load skill definition and task routing for an AI agent |
 | [AGENTS.md](AGENTS.md) | Operating rules, workflow, evidence standard, and safety gates |
+| [docs/03-agent-workflow.md](docs/03-agent-workflow.md) | End-to-end operator runbook with phase gates and copy-ready prompts |
 
 ### Scripts
 
@@ -125,7 +131,7 @@ Fast copy/paste companions — the full explanations live in the vulnerability p
 
 ### Zero → first findings (2–4 weeks)
 
-1. Read `docs/00-reading-guide.md` and `docs/02-injection-primer.md`.
+1. Read `docs/00-reading-guide.md`, `docs/03-agent-workflow.md`, and `docs/02-injection-primer.md`.
 2. Work through **PortSwigger Web Security Academy** apprentice labs for SQLi, XSS, CSRF, SSRF, and access control.
 3. Read the matching vignette pages here at the **Zero / Practitioner** levels.
 4. Repeat every lab manually with Burp, then with curl; write a short finding for each.
@@ -135,7 +141,7 @@ Fast copy/paste companions — the full explanations live in the vulnerability p
 
 1. Read recon, API/GraphQL, auth, request smuggling, cache poisoning, and race conditions.
 2. Practice the **Practitioner** labs on PortSwigger plus HTB web challenges.
-3. Build a per-target worksheet from `templates/research-notes.md`.
+3. Build a per-target worksheet from `templates/agent-engagement-brief.md` and `templates/research-notes.md`, and keep `recon/endpoints.tsv` from `templates/attack-surface.tsv`.
 4. For every finding, write the exact request, the trust boundary, the impact, and the fix.
 5. Study the chain pages; practice combining two medium issues into one high-impact report.
 
@@ -150,23 +156,24 @@ Fast copy/paste companions — the full explanations live in the vulnerability p
 
 ## How to use this repository with an AI agent
 
-Load **`SKILL.md`** as the skill entry point. It routes tasks to the right document and defines the exact workflow. **`AGENTS.md`** contains the operating contract:
+1. **Fill the brief:** copy [templates/agent-engagement-brief.md](templates/agent-engagement-brief.md) into your private engagement workspace as `notes/agent-brief.md` and complete authorization, scope, accounts, allowed impact tiers, rate limits, and phase gates.
+2. **Load the entry points:** load [SKILL.md](SKILL.md) as the skill (or tell the agent to read it) and make sure [AGENTS.md](AGENTS.md) is read from the repo root.
+3. **Run phase by phase:** follow [docs/03-agent-workflow.md](docs/03-agent-workflow.md) and [docs/01-recon-and-attack-surface.md](docs/01-recon-and-attack-surface.md). Default gate: stop after Phase 2 with the attack-surface map (`recon/endpoints.tsv`), auth map, and top hypotheses; continue to exploit probes only after review.
+4. **Gate every phase:** use [checklists/agent-run.md](checklists/agent-run.md) at each phase exit, save raw evidence, and report in the order defined in `SKILL.md` §7.
 
-- verify scope and authorization before any active test;
-- use read-only proof by default;
-- map first, exploit second;
-- record evidence and reproduction steps;
-- stop at the minimum impact needed to prove the bug;
-- never run destructive, denial-of-service, or mass-target payloads.
-
-Useful prompt pattern:
+First prompt (mapping only):
 
 ```text
-Use web-vuln-skills. Target: <URL>. Scope: <rules>. Credentials: <...>.
-Goal: map the attack surface, test the highest-probability classes,
-and produce a chain worksheet with evidence. Do not test out of scope.
-Read SKILL.md and AGENTS.md first.
+Use web-vuln-skills for an authorized engagement. Read SKILL.md, AGENTS.md,
+docs/00-reading-guide.md, docs/03-agent-workflow.md, and
+docs/01-recon-and-attack-surface.md first. Use the completed scope brief at
+notes/agent-brief.md. Execute Phase 1 and Phase 2 only; do not send exploit
+payloads. Deliver the engagement snapshot, Layer 0-2 recon summary, auth and
+workflow map, recon/endpoints.tsv, top 10 scored hypotheses, and open
+questions. Stop after Phase 2 for review.
 ```
+
+The full prompt pack (mapping, proof, escalation, reporting, blocked-probe decisions) is in [docs/03-agent-workflow.md](docs/03-agent-workflow.md) §12. On a lab or authorized target, the optional safe first pass is `./scripts/web-recon.sh https://target.example` (omit `--yes` to confirm authorization interactively); it does not brute force, scan ports, or exploit.
 
 ---
 

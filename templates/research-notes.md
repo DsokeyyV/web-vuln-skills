@@ -1,6 +1,6 @@
 # Per-Target Research Notes Template
 
-> Run this sheet for each target/engagement. Fill as you go; keep **secrets/PII/tokens out** of these notes (redact or reference an encrypted vault). Pair with [templates/chain-worksheet.md](chain-worksheet.md) and [templates/finding.md](finding.md).
+> Run this sheet for each target/engagement. Fill as you go; keep **secrets/PII/tokens out** of these notes (redact or reference an encrypted vault). Pair with [templates/agent-engagement-brief.md](agent-engagement-brief.md), [templates/attack-surface.tsv](attack-surface.tsv), [templates/chain-worksheet.md](chain-worksheet.md), and [templates/finding.md](finding.md).
 
 ---
 

@@ -6,6 +6,8 @@ This repository is the **web-vuln-skills** reference. This file defines how an a
 
 Help an authorized tester find, prove, explain, chain, and remediate web vulnerabilities. Optimize for **validated impact and clear evidence**, not payload volume. Escalation is a means to demonstrate risk, not a goal in itself.
 
+**Operator runbook:** [docs/03-agent-workflow.md](docs/03-agent-workflow.md) defines the phase gates, artifact contracts, and copy-ready prompts. Fill [templates/agent-engagement-brief.md](templates/agent-engagement-brief.md) before any active request and use [checklists/agent-run.md](checklists/agent-run.md) at phase exits.
+
 ## Non-negotiable rules
 
 1. **Authorization is required.** The user must state that the target is in scope (owned, lab, CTF, or bug bounty with explicit scope). A URL alone is not authorization. If scope is ambiguous, stop and ask.
@@ -27,18 +29,26 @@ Help an authorized tester find, prove, explain, chain, and remediate web vulnera
 
 If unsure which tier a technique is, treat it as the higher tier and ask.
 
+## Default phase gate
+
+Unless the completed engagement brief explicitly approves end-to-end active testing for named impact tiers, stop after Phase 2 and present the attack-surface map, ranked hypotheses, and proposed proof plans for review before sending any exploit payloads.
+
 ## Workflow
 
 ### Phase 1 — Frame
 - Restate scope, exclusions, approved impact classes, credentials, rate limits, reporting format.
-- Load `SKILL.md`, `docs/00-reading-guide.md`, and `docs/01-recon-and-attack-surface.md`.
+- Load `SKILL.md`, `AGENTS.md`, `docs/00-reading-guide.md`, `docs/03-agent-workflow.md`, and `docs/01-recon-and-attack-surface.md`.
+- Complete `templates/agent-engagement-brief.md` in the engagement workspace (`notes/agent-brief.md`). If authorization, scope, or rules are unknown, stop and ask.
 
 ### Phase 2 — Recon and map
 - Passive discovery first (public assets, JS already served, certificate transparency).
 - Active mapping: status codes, tech fingerprint, auth boundaries, parameters, API versions, roles, tenants.
 - Build the attack-surface table before choosing exploit payloads:
   `asset | endpoint | method | content-type | auth level | parameters | sink guess | owner/tenant | priority`.
-- Use `templates/research-notes.md`.
+- Save the table from `templates/attack-surface.tsv` as `recon/endpoints.tsv`; keep raw discovery artifacts separately.
+- Optional safe first pass: `scripts/web-recon.sh` (confirm scope/rate first; it performs no subdomain brute force, port scan, or exploitation).
+- Use `templates/research-notes.md` for broader notes and `templates/attack-surface.tsv` for scoring.
+- For agent-led runs, use `checklists/agent-run.md` as the phase-exit gate. Stop at the default Phase 2 gate unless end-to-end active testing is approved.
 
 ### Phase 3 — Hypothesis and prioritization
 Rank by:
@@ -47,16 +57,16 @@ Rank by:
 3. ease of safe proof,
 4. novelty (new endpoints, less-tested versions, mobile/partner APIs).
 
-Use the routing table in `SKILL.md`.
+Score in `templates/attack-surface.tsv` as `Impact × Exposure × Sink likelihood` (use attacker control and novelty as tiebreakers). Keep the proof queue small (typically 3–5 hypotheses). Use the routing table in `SKILL.md` and read the matching vulnerability page before probing.
 
 ### Phase 4 — Prove
-For each hypothesis:
+For each hypothesis (proof contract in `docs/03-agent-workflow.md` §7):
 1. Establish a **baseline** response for a benign value.
 2. Start every pattern with a **negative control** (e.g., invalid identifier of the same shape).
 3. Send the smallest proof payload in the right context.
 4. Confirm with a second, independent payload to rule out coincidence.
 5. Identify the filter/normalization/WAF if blocked; then consult `bypass/`.
-6. Record raw requests/responses and exact payloads.
+6. Record raw requests/responses and exact payloads; stop at the first sufficient proof.
 
 Manual + tool parallelism: use Burp Repeater/curl to understand, and tools (`ffuf`, `sqlmap`, `nuclei`, etc.) for scale. Never let automation fire destructive modes (`sqlmap --risk=3` without approval, mass exploits, exploit-chain automation).
 
@@ -71,7 +81,7 @@ Escalate one step at a time:
 At each step ask: does this increase user-visible impact? Is it necessary for the report? Is it still non-destructive? If not, stop and document the path as a potential chain.
 
 ### Phase 6 — Evidence and report
-Use `templates/finding.md`. Include:
+Use `templates/finding.md` and the report prompt in `docs/03-agent-workflow.md` §12. Include:
 - minimal raw request/response or command;
 - root cause at code/config level if observable;
 - exact impact with safe proof;
@@ -79,7 +89,7 @@ Use `templates/finding.md`. Include:
 - remediation with a primary fix and defense in depth;
 - chain worksheet if applicable.
 
-Label unverified steps explicitly. Do not present speculative escalation as confirmed.
+Label unverified steps explicitly. Do not present speculative escalation as confirmed. Complete the handoff checks in `checklists/agent-run.md` and keep the assessment workspace outside this repository.
 
 ### Phase 7 — Cleanup
 Remove uploads, test accounts, callbacks, and temporary files where authorized. Keep a log of changes made. Never leave persistence.
@@ -87,12 +97,14 @@ Remove uploads, test accounts, callbacks, and temporary files where authorized. 
 ## Tooling principles
 
 - Prefer tools already in the environment; use `scripts/setup-tools.sh` only in labs or with user permission.
+- Use `scripts/web-recon.sh` for an optional safe first pass: baseline, well-known files, OPTIONS/TLS, fingerprint hints, JS URLs, and optional rate-limited directory discovery. It does not brute force subdomains, scan ports, exploit, or fuzz payloads.
 - Rate-limit active scanning; respect program rules and `robots.txt`/bounty policy where applicable.
 - Use collaborators you control (Burp Collaborator, interactsh) for OOB proof.
 - Save artifacts under a per-target workspace:
   ```
   ~/engagements/$ENGAGEMENT/{notes,recon,http,findings,evidence}
   ```
+- Keep `recon/endpoints.tsv` (from `templates/attack-surface.tsv`) current and follow the phase exits in `checklists/agent-run.md`.
 - Keep secret tokens/credentials out of git; redact before committing.
 
 ## Documentation conventions for contributors
